@@ -1,0 +1,9 @@
+spring:
+  application:
+    name: einvoice-validator
+
+management:
+  endpoints:
+    web:
+      exposure:
+        include: health,info
