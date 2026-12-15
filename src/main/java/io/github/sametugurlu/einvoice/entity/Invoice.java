@@ -11,6 +11,7 @@ import jakarta.persistence.Id;
 import jakarta.persistence.OneToMany;
 import jakarta.persistence.OrderBy;
 import jakarta.persistence.Table;
+import org.hibernate.annotations.Formula;
 
 import java.math.BigDecimal;
 import java.time.Instant;
@@ -45,6 +46,10 @@ public class Invoice {
 
     @Column(nullable = false)
     private Instant createdAt;
+
+    /** Read-only, for list views: avoids loading every error just to count them. */
+    @Formula("(SELECT COUNT(*) FROM validation_error e WHERE e.invoice_id = id)")
+    private int errorCount;
 
     @OneToMany(mappedBy = "invoice", cascade = CascadeType.ALL, orphanRemoval = true)
     @OrderBy("lineNumber")
@@ -155,6 +160,10 @@ public class Invoice {
 
     public void setCreatedAt(Instant createdAt) {
         this.createdAt = createdAt;
+    }
+
+    public int getErrorCount() {
+        return errorCount;
     }
 
     public List<InvoiceLine> getLines() {

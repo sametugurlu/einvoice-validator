@@ -68,6 +68,22 @@ class InvoiceRepositoryTest {
                 .containsExactly("INV-I");
     }
 
+    @Test
+    void errorCountIsComputedByTheDatabase() {
+        Invoice invoice = invoice("INV-COUNT", ValidationStatus.INVALID);
+        invoice.addError(new ValidationErrorEntity("A", null, "a"));
+        invoice.addError(new ValidationErrorEntity("B", null, "b"));
+        Invoice saved = repository.saveAndFlush(invoice);
+        entityManager.clear();
+
+        assertThat(repository.findById(saved.getId()).orElseThrow().getErrorCount()).isEqualTo(2);
+    }
+
+    @Test
+    void locksInvoiceNumberForTheTransaction() {
+        assertThat(repository.lockInvoiceNumber("INV-LOCK")).isEqualTo(1);
+    }
+
     private static Invoice invoice(String number, ValidationStatus status) {
         Invoice invoice = new Invoice();
         invoice.setInvoiceNumber(number);
