@@ -16,6 +16,7 @@ import org.springframework.transaction.annotation.Transactional;
 import java.nio.charset.StandardCharsets;
 import java.time.Clock;
 import java.time.Instant;
+import java.time.temporal.ChronoUnit;
 import java.util.List;
 
 /** Parses an uploaded invoice, runs every validation rule, and stores the invoice with its result. */
@@ -51,7 +52,8 @@ public class InvoiceValidationService {
         Invoice invoice = InvoiceMapper.toEntity(parsed, errors);
         invoice.setStatus(errors.isEmpty() ? ValidationStatus.VALID : ValidationStatus.INVALID);
         invoice.setRawXml(new String(xml, StandardCharsets.UTF_8));
-        invoice.setCreatedAt(Instant.now(clock));
+        // Millisecond precision, so the report shows the same timestamp that is stored
+        invoice.setCreatedAt(Instant.now(clock).truncatedTo(ChronoUnit.MILLIS));
         Invoice saved = invoiceRepository.save(invoice);
 
         log.info("Validated invoice {} ({}): {} with {} error(s)",

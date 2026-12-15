@@ -36,7 +36,8 @@ import static org.mockito.Mockito.when;
 @ExtendWith(MockitoExtension.class)
 class InvoiceValidationServiceTest {
 
-    private static final Instant NOW = Instant.parse("2026-12-15T07:00:00Z");
+    private static final Instant NOW = Instant.parse("2026-12-15T07:00:00.123456789Z");
+    private static final Instant NOW_MILLIS = Instant.parse("2026-12-15T07:00:00.123Z");
     private static final byte[] XML = "<Invoice/>".getBytes(StandardCharsets.UTF_8);
 
     @Mock
@@ -70,7 +71,7 @@ class InvoiceValidationServiceTest {
         assertThat(report.errors()).isEmpty();
         assertThat(report.errorCount()).isZero();
         assertThat(report.invoiceNumber()).isEqualTo(parsed.invoiceNumber());
-        assertThat(report.validatedAt()).isEqualTo(NOW);
+        assertThat(report.validatedAt()).isEqualTo(NOW_MILLIS);
         verify(repository).lockInvoiceNumber(parsed.invoiceNumber());
     }
 
@@ -110,7 +111,7 @@ class InvoiceValidationServiceTest {
         assertThat(invoice.getRawXml()).isEqualTo("<Invoice/>");
         assertThat(invoice.getSellerTaxId()).isEqualTo(parsed.sellerTaxId());
         assertThat(invoice.getGrandTotal()).isEqualByComparingTo(parsed.grandTotal());
-        assertThat(invoice.getCreatedAt()).isEqualTo(NOW);
+        assertThat(invoice.getCreatedAt()).isEqualTo(NOW_MILLIS);
         assertThat(invoice.getLines()).extracting(InvoiceLine::getLineNumber).containsExactly(1, 2);
         assertThat(invoice.getLines().get(0).getInvoice()).isSameAs(invoice);
         assertThat(invoice.getErrors()).singleElement().satisfies(e -> {
