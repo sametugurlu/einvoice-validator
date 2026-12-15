@@ -1,6 +1,16 @@
 spring:
   application:
     name: einvoice-validator
+  datasource:
+    url: ${DB_URL:jdbc:postgresql://localhost:5432/einvoice}
+    username: ${DB_USERNAME:einvoice}
+    password: ${DB_PASSWORD:einvoice}
+  jpa:
+    open-in-view: false
+    hibernate:
+      ddl-auto: validate
+  flyway:
+    enabled: true
 
 management:
   endpoints:
